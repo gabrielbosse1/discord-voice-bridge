@@ -28,26 +28,26 @@ configurations {
 }
 
 dependencies {
-    // Minecraft 26.3 ships with Mojang's official named mappings; loom uses them
+    // Minecraft 26.4 ships with Mojang's official named mappings; loom uses them
     // directly, so no mappings line is needed anymore.
-    minecraft "com.mojang:minecraft:26.3"
+    minecraft "com.mojang:minecraft:26.4"
     implementation "net.fabricmc:fabric-loader:0.20.1"
     // Keep Fabric API on the compile classpath and nest its aggregate jar in
     // our release artifact. This makes the declared `fabric-api` mod dependency
     // available on a clean Fabric server instead of requiring a separate manual
     // install. Fabric API's aggregate jar contains its module jars.
-    implementation "net.fabricmc.fabric-api:fabric-api:0.165.0+26.3"
-    include "net.fabricmc.fabric-api:fabric-api:0.165.0+26.3"
+    implementation "net.fabricmc.fabric-api:fabric-api:0.169.3+26.4"
+    include "net.fabricmc.fabric-api:fabric-api:0.169.3+26.4"
     // mixin provides @Mixin/@Inject annotations at compile time.
     compileOnly "net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7"
 
     // SVC: the public API artifact for compilation, plus the voicechat-fabric
-    // runtime jar (2.6.27+26.3) placed in libs/ by the developer/server operator
+    // runtime jar (2.6.27+26.4) placed in libs/ by the developer/server operator
     // (it is not redistributable here). The runtime jar also provides
     // CommonCompatibilityManager (API instance bootstrap); all other SVC calls
     // stay on the public api artifact. It is never bundled into our jar.
     compileOnly "de.maxhenkel.voicechat:voicechat-api:2.6.27"
-    implementation files("libs/voicechat-fabric-2.6.27+26.3.jar")
+    implementation files("libs/voicechat-fabric-2.6.27+26.4.jar")
 
     // JDA 6.x (includes opus-java native) + admin permission API.
     // 6.7.0 is required for two platform-mandated features: E2EE/DAVE encrypted
@@ -58,8 +58,10 @@ dependencies {
     // jdave-api is the Java side; the jdave-native-* jars carry the platform
     // libdave binary loaded via the classpath (natives/{os}/{arch}/dave.{ext}).
     implementation "club.minnced:jdave-api:0.1.8"
-    implementation "me.lucko:fabric-permissions-api:0.7.0"
-    include "me.lucko:fabric-permissions-api:0.7.0"
+    // 0.7.2 is the fabric-permissions-api release supporting 26.1 through 26.4
+    // (see its USAGE.md version matrix).
+    implementation "me.lucko:fabric-permissions-api:0.7.2"
+    include "me.lucko:fabric-permissions-api:0.7.2"
 
     testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
@@ -184,10 +186,10 @@ test {
 }
 
 // The voicechat-fabric jar is not redistributable, so it is not committed.
-// This task fetches the current 26.3 build from Modrinth into libs/.
+// This task fetches the current 26.4 build from Modrinth into libs/.
 tasks.register('downloadSvc') {
-    def outFile = file("libs/voicechat-fabric-2.6.27+26.3.jar")
-    def url = 'https://cdn.modrinth.com/data/9eGKb6K1/versions/x9jLR94Q/voicechat-fabric-2.6.27%2B26.3.jar'
+    def outFile = file("libs/voicechat-fabric-2.6.27+26.4.jar")
+    def url = 'https://cdn.modrinth.com/data/9eGKb6K1/versions/w85ffdYQ/voicechat-fabric-2.6.27%2B26.4.jar'
     inputs.property 'url', url
     outputs.file outFile
     onlyIf { !outFile.exists() || outFile.length() == 0 }

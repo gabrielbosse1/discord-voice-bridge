@@ -13,6 +13,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.context.CommandContext;
 
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.ClickEvent;
@@ -43,12 +44,20 @@ public class ConfigCommand {
      * {@code /dvc config ...} needs the admin permission.
      */
     public static LiteralArgumentBuilder<CommandSourceStack> configSubtree() {
-        // PermissionLevel.OWNERS (4) = the default /op level. Without the level
-        // fallback, require(PERMISSION) denies EVERYONE on servers without a
-        // permission provider (no LuckPerms), and Brigadier then hides the
-        // command entirely, so it looks "unknown" even for OPs.
+        // 26.4 only accepts PermissionProviderCheck requirements in the command
+        // tree: a fabric-permissions-api predicate crashes the tree sync that
+        // runs when a player joins ("Unsupported predicate ... use
+        // PermissionProviderCheck instead"), and a PermissionProviderCheck can
+        // only evaluate vanilla permission sets, never permission nodes. So the
+        // tree gate is always-pass, and the documented check - the
+        // discord_voice_bridge.admin node via fabric-permissions-api, falling
+        // back to PermissionLevel.OWNERS (4, the default /op level) - runs at
+        // execute time in each action via requireAdmin() instead. Without the
+        // level fallback, the check would deny EVERYONE on servers without a
+        // permission provider (no LuckPerms), and the command would look
+        // "unknown" even for OPs.
         return literal("config")
-                .requires(Permissions.require(PERMISSION, PermissionLevel.OWNERS))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ALL))
                 .executes(ConfigCommand::showPanel)
                 .then(literal("toggle")
                         .then(literal("enabled")
@@ -59,7 +68,25 @@ public class ConfigCommand {
                         .executes(ConfigCommand::status));
     }
 
+    /**
+     * The real admin gate for every {@code /dvc config} action: the
+     * {@code discord_voice_bridge.admin} node (fabric-permissions-api, so a
+     * LuckPerms grant is honoured) with the op-level-4 fallback. Runs at
+     * execute time because the 26.4 command tree cannot carry this check
+     * (see {@link #configSubtree()}).
+     */
+    private static boolean requireAdmin(CommandContext<CommandSourceStack> ctx) {
+        if (Permissions.check(ctx.getSource(), PERMISSION, PermissionLevel.OWNERS)) {
+            return true;
+        }
+        ctx.getSource().sendFailure(Component.literal(Lang.get("discord_voice_bridge.config.admin_required")));
+        return false;
+    }
+
     private static int showPanel(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        if (!requireAdmin(ctx)) {
+            return 0;
+        }
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         DiscordVoiceBridgeConfig cfg = DiscordVoiceBridgeMod.getConfig();
         DiscordBotManager bot = DiscordVoiceBridgeMod.getDiscordBot();
@@ -107,6 +134,9 @@ public class ConfigCommand {
     }
 
     private static int toggleEnabled(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        if (!requireAdmin(ctx)) {
+            return 0;
+        }
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         DiscordVoiceBridgeMod.toggleEnabled();
         DiscordVoiceBridgeConfig cfg = DiscordVoiceBridgeMod.getConfig();
@@ -119,6 +149,9 @@ public class ConfigCommand {
     }
 
     private static int reload(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        if (!requireAdmin(ctx)) {
+            return 0;
+        }
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         DiscordVoiceBridgeMod.reloadConfig();
         player.sendSystemMessage(Component.literal(Lang.get("discord_voice_bridge.config.reloaded"))
@@ -127,6 +160,9 @@ public class ConfigCommand {
     }
 
     private static int status(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        if (!requireAdmin(ctx)) {
+            return 0;
+        }
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         DiscordBotManager bot = DiscordVoiceBridgeMod.getDiscordBot();
         String state = (bot != null && bot.isRunning())

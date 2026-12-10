@@ -28,7 +28,7 @@ redistributable, so it is gitignored). Gradle is handled by the wrapper, no
 local install needed.
 
 ```
-# once, fetches voicechat-fabric-2.6.27+26.3.jar from Modrinth into libs/
+# once, fetches voicechat-fabric-2.6.27+26.4.jar from Modrinth into libs/
 ./gradlew downloadSvc        # Windows: gradlew.bat downloadSvc
 
 # build + tests

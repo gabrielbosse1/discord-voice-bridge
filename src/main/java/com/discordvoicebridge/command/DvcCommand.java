@@ -5,8 +5,6 @@ import com.discordvoicebridge.Lang;
 import com.discordvoicebridge.discord.DiscordBotManager;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -14,6 +12,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.FloatArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -57,16 +57,16 @@ public class DvcCommand {
         dispatcher.register(LiteralArgumentBuilder.<CommandSourceStack>literal("dvc")
                 .executes(DvcCommand::menu)
                 .then(literal("list").executes(DvcCommand::menu))
-                .then(literal("mute").then(argument("user", StringArgumentType.greedyString())
+                .then(literal("mute").then(argument("user", StringArgument.greedyString())
                         .suggests(DvcUserArgument.suggestions()).executes(DvcCommand::mute)))
-                .then(literal("unmute").then(argument("user", StringArgumentType.greedyString())
+                .then(literal("unmute").then(argument("user", StringArgument.greedyString())
                         .suggests(DvcUserArgument.suggestions()).executes(DvcCommand::unmute)))
                 .then(literal("volume")
-                        .then(argument("user", StringArgumentType.greedyString())
+                        .then(argument("user", StringArgument.greedyString())
                                 .suggests(DvcUserArgument.suggestions())
-                                .then(argument("percent", FloatArgumentType.floatArg(0f, 200f))
+                                .then(argument("percent", FloatArgument.floatArg(0f, 200f))
                                         .executes(DvcCommand::volume))))
-                .then(literal("reset").then(argument("user", StringArgumentType.greedyString())
+                .then(literal("reset").then(argument("user", StringArgument.greedyString())
                         .suggests(DvcUserArgument.suggestions()).executes(DvcCommand::reset)))
                 .then(ConfigCommand.configSubtree()));
     }
@@ -228,7 +228,7 @@ public class DvcCommand {
             return 0;
         }
         String name = ctx.getArgument("user", String.class);
-        float percent = FloatArgumentType.getFloat(ctx, "percent");
+        float percent = FloatArgument.getFloat(ctx, "percent");
         if (percent < 0f || percent > 200f) {
             player.sendSystemMessage(msg(Lang.get("discord_voice_bridge.bad_volume"), ChatFormatting.RED));
             return 0;
