@@ -18,7 +18,7 @@ Concrete, checkable:
 2. **CI is the source of truth.** Every push and PR runs the same build +
    tests GitHub runs. A red build blocks merge, a green build means the jar in
    `build/libs/` is safe to ship.
-3. **The jar works on a real 26.3 server.** Bot joins the configured Discord
+3. **The jar works on a real 26.4 server.** Bot joins the configured Discord
    channel, the SVC group exists with the exact configured name, audio flows
    both directions, the bot stays out of TAB, and `/dvc config` toggles,
    reloads and reports state.
@@ -36,17 +36,17 @@ Done:
 - Full bridge: headless JDA bot, persistent SVC group with verbatim name,
   fake player with name and skin, bidirectional audio, TAB hiding, in-game
   admin panel, pt_br/en_us strings.
-- Ported to Minecraft 26.3 (official mappings, Java 25, Loom 1.19).
+- Ported to Minecraft 26.3, then 26.4 (official mappings, Java 25, Loom 1.19).
 - JUnit tests for the audio pipeline (PCM conversion, JDA frame packing,
   Opus round trip through a mock).
 - CI, wrapper, contributing docs, AI policy, license.
 
 Not done, in priority order:
 
-- **Live 26.3 verification.** The build is green and every MC/SVC symbol is
-  verified against the 26.3 jars, but the bridge has not been run on a real
-  26.3 server yet with real Discord audio. That is the next milestone and the
-  one that turns "compiles" into "done looks like #3".
+- **Live 26.4 verification.** The 26.4 port still needs a green build against
+  the 26.4 jars and a run on a real 26.4 server with real Discord audio. That
+  is the next milestone and the one that turns "compiles" into "done looks
+  like #3".
 - **Reconnect behavior.** The bot starts, stops and reloads; extended
   uptime behavior (Discord disconnects, SVC restart, long sessions) is not
   explicitly tested.
@@ -62,4 +62,4 @@ Not done, in priority order:
 - Multi-loader support (Forge/NeoForge/Paper). Fabric only.
 - A general plugin API for other mods. The SVC integration stays internal.
 - Tracking every Minecraft patch day. The mod targets the current stable
-  release (26.3 today); snapshot support is a no unless someone needs it.
+  release (26.4 today); snapshot support is a no unless someone needs it.

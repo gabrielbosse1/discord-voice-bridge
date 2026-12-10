@@ -25,8 +25,8 @@ jobs:
       - name: Fetch Simple Voice Chat from Modrinth
         run: |
           mkdir -p libs
-          curl -fL --retry 3 -o "libs/voicechat-fabric-2.6.27+26.3.jar" \
-            "https://cdn.modrinth.com/data/9eGKb6K1/versions/x9jLR94Q/voicechat-fabric-2.6.27%2B26.3.jar"
+          curl -fL --retry 3 -o "libs/voicechat-fabric-2.6.27+26.4.jar" \
+            "https://cdn.modrinth.com/data/9eGKb6K1/versions/w85ffdYQ/voicechat-fabric-2.6.27%2B26.4.jar"
 
       - name: Build and test
         run: ./gradlew clean test build --no-daemon
@@ -44,6 +44,6 @@ jobs:
             Latest build of `main` (commit ${{ github.sha }}).
 
             Drop `discord_voice_bridge-1.0.0.jar` into your server's `mods/`
-            folder. Requires Minecraft 26.3, Fabric, and Simple Voice Chat.
+            folder. Requires Minecraft 26.4, Fabric, and Simple Voice Chat.
           files: build/libs/discord_voice_bridge-1.0.0.jar
           fail_on_unmatched_files: true
